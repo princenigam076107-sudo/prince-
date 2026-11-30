@@ -1,0 +1,1201 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEE Practice Hub — Prince Nigam</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body.green-matrix-bg {
+      background-color: #020b05;
+      background-image:
+        radial-gradient(circle at 22% 18%, rgba(56, 189, 248, 0.14), transparent 52%),
+        radial-gradient(circle at 50% 0%, rgba(34, 197, 94, 0.16), transparent 60%),
+        linear-gradient(to right, rgba(34, 197, 94, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 197, 94, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    #matrixCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(34, 197, 94, 0.42);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(74, 222, 128, 0.78);
+    }
+
+    .katex {
+      font-size: 1.02em;
+    }
+  </style>
+</head>
+<body class="green-matrix-bg dark bg-[#020b05] text-emerald-50 min-h-screen antialiased selection:bg-emerald-400 selection:text-slate-950 relative overflow-x-hidden">
+  <canvas id="matrixCanvas" aria-hidden="true"></canvas>
+
+  <div id="app" class="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- Top Creator Label -->
+    <div class="mb-2 flex items-center justify-between text-[11px] font-mono tracking-wider text-emerald-300/80">
+      <span>Created by Prince Nigam</span>
+    </div>
+
+    <!-- Header & Controls -->
+    <header class="bg-[#041209]/92 border border-emerald-500/25 rounded-2xl p-4 sm:p-6 shadow-[0_0_30px_rgba(16,185,129,0.09)] mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            JEE MCQ Practice Hub
+          </h1>
+          <p class="text-xs sm:text-sm text-emerald-200/75 mt-1">
+            120 Sequential Questions (40 Physics, 40 Chemistry, 40 Mathematics) • Marking: +4 / -1 / 0
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="modeToggleBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#071d10] hover:bg-[#0b2b18] text-emerald-100 border border-emerald-500/30 transition cursor-pointer"
+          >
+            <span id="modeBadgeDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="modeLabel">Instant Check</span>
+          </button>
+
+          <button
+            id="resetSectionBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#071d10] hover:bg-[#0b2b18] text-amber-200 border border-amber-500/30 transition cursor-pointer"
+          >
+            <span>Reset Section</span>
+          </button>
+
+          <button
+            id="summaryBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-950/80 hover:bg-emerald-900/80 text-emerald-200 border border-emerald-500/30 transition cursor-pointer"
+          >
+            <span>Score Report</span>
+          </button>
+
+          <button
+            id="digitalNotesBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-teal-950/80 hover:bg-teal-900/80 text-teal-200 border border-teal-400/35 transition cursor-pointer"
+          >
+            <span>Digital Notes</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Section Tabs -->
+      <div class="mt-4 pt-3 border-t border-emerald-500/15 flex flex-col gap-3">
+        <div role="tablist" aria-label="Subject Sections" class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
+          <button
+            role="tab"
+            data-subject="physics"
+            aria-selected="true"
+            class="subject-tab w-full px-3 py-2 rounded-lg text-left transition cursor-pointer flex items-center justify-between gap-2 bg-emerald-400 text-slate-950 font-bold border border-emerald-300"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-md bg-slate-950/20 text-slate-950 flex items-center justify-center font-extrabold text-xs shrink-0">A</span>
+              <span class="text-xs font-extrabold truncate">Section A • Physics</span>
+            </div>
+            <span id="tabProgressPhysics" class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-slate-950/15 text-slate-950 shrink-0">0/40</span>
+          </button>
+
+          <button
+            role="tab"
+            data-subject="chemistry"
+            aria-selected="false"
+            class="subject-tab w-full px-3 py-2 rounded-lg text-left transition cursor-pointer flex items-center justify-between gap-2 bg-[#06180d] text-emerald-100 border border-emerald-500/20 hover:border-emerald-400/50"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-md bg-emerald-500/15 text-emerald-300 flex items-center justify-center font-extrabold text-xs shrink-0">B</span>
+              <span class="text-xs font-extrabold truncate">Section B • Chemistry</span>
+            </div>
+            <span id="tabProgressChemistry" class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 shrink-0">0/40</span>
+          </button>
+
+          <button
+            role="tab"
+            data-subject="mathematics"
+            aria-selected="false"
+            class="subject-tab w-full px-3 py-2 rounded-lg text-left transition cursor-pointer flex items-center justify-between gap-2 bg-[#06180d] text-emerald-100 border border-emerald-500/20 hover:border-emerald-400/50"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-md bg-emerald-500/15 text-emerald-300 flex items-center justify-center font-extrabold text-xs shrink-0">C</span>
+              <span class="text-xs font-extrabold truncate">Section C • Mathematics</span>
+            </div>
+            <span id="tabProgressMathematics" class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 shrink-0">0/40</span>
+          </button>
+        </div>
+
+        <!-- Live Score Bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+          <div class="bg-[#06170c] border border-emerald-500/20 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/75">Score (+4/-1)</div>
+            <div id="statScore" class="text-base sm:text-lg font-extrabold text-emerald-400">0</div>
+          </div>
+          <div class="bg-[#06170c] border border-emerald-500/25 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/80">Correct</div>
+            <div id="statCorrect" class="text-base sm:text-lg font-extrabold text-emerald-400">0</div>
+          </div>
+          <div class="bg-[#06170c] border border-rose-500/25 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-rose-300/80">Wrong</div>
+            <div id="statWrong" class="text-base sm:text-lg font-extrabold text-rose-400">0</div>
+          </div>
+          <div class="bg-[#06170c] border border-emerald-500/20 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/75">Attempted</div>
+            <div id="statAttempted" class="text-base sm:text-lg font-extrabold text-white">0/40</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-[#06170c] border border-amber-500/25 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-300/80">Accuracy</div>
+            <div id="statAccuracy" class="text-base sm:text-lg font-extrabold text-amber-400">0%</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Status Banner -->
+    <div id="statusBanner" class="hidden mb-4 px-4 py-3 rounded-xl text-xs sm:text-sm font-medium border bg-emerald-950/90 border-emerald-500/40 text-emerald-100 flex items-center justify-between gap-3">
+      <span id="statusBannerText"></span>
+      <button id="closeBannerBtn" type="button" class="text-xs font-bold underline text-emerald-300 cursor-pointer">Dismiss</button>
+    </div>
+
+    <!-- Active Section Banner & Unit Filter -->
+    <section id="subjectSectionHeader" class="mb-5 rounded-2xl border border-emerald-500/25 p-4 sm:p-5 bg-[#041209]/92">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="sectionTag" class="px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase tracking-wide bg-emerald-400 text-slate-950">
+              SECTION A • PHYSICS
+            </span>
+            <span id="sectionCountBadge" class="text-xs font-mono text-emerald-300/75">40 MCQs in Sequence</span>
+          </div>
+          <h2 id="sectionHeading" class="text-lg sm:text-xl font-extrabold text-white mt-1">
+            Physics Section
+          </h2>
+          <p id="sectionSubheading" class="text-xs sm:text-sm text-emerald-200/70">
+            Mechanics, Electrodynamics, Thermodynamics, Optics &amp; Modern Physics (Q. 1 to Q. 40)
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="unitFilterSelect" class="text-xs font-bold text-emerald-200">
+            Unit Filter:
+          </label>
+          <select
+            id="unitFilterSelect"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#071d10] border border-emerald-500/30 text-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-400 cursor-pointer"
+          >
+            <option value="0">All Units (40 MCQs)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions List -->
+    <main>
+      <div id="questionsListContainer" class="space-y-5"></div>
+
+      <!-- Digital Solution Notes -->
+      <section id="digitalNotesSection" class="mt-8 bg-[#041209]/95 border border-emerald-500/30 rounded-2xl p-4 sm:p-6 shadow-[0_0_25px_rgba(16,185,129,0.09)]">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-emerald-500/15">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              DIGITAL SOLUTION NOTES
+            </span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-white mt-1">
+              Smart Solution Notes &amp; Formula Notebook
+            </h3>
+            <p class="text-xs sm:text-sm text-emerald-200/70">
+              Key solution formulas, step rules, and your personal digital notes saved locally in your browser.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="copyNotesBtn"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-[#071d10] hover:bg-[#0b2b18] text-emerald-200 border border-emerald-500/30 transition cursor-pointer"
+            >
+              Copy Notes
+            </button>
+            <button
+              id="downloadNotesBtn"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition cursor-pointer"
+            >
+              Download .TXT
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button type="button" data-notes-tab="physics" class="notes-subj-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 cursor-pointer">
+            Physics Notes
+          </button>
+          <button type="button" data-notes-tab="chemistry" class="notes-subj-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#06180d] text-emerald-200 border border-emerald-500/20 cursor-pointer">
+            Chemistry Notes
+          </button>
+          <button type="button" data-notes-tab="mathematics" class="notes-subj-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#06180d] text-emerald-200 border border-emerald-500/20 cursor-pointer">
+            Mathematics Notes
+          </button>
+        </div>
+
+        <div id="curatedNotesList" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <div class="mt-5 pt-4 border-t border-emerald-500/15">
+          <div class="flex items-center justify-between mb-2">
+            <label for="personalNotesArea" class="text-xs sm:text-sm font-bold text-emerald-200">
+              My Digital Solution Notes (<span id="personalNotesSubjectLabel">Physics</span>)
+            </label>
+            <span id="notesSaveStatus" class="text-[11px] font-mono text-emerald-400/80">Saved locally</span>
+          </div>
+          <textarea
+            id="personalNotesArea"
+            rows="5"
+            placeholder="Write your own solution steps, shortcuts, mistakes to avoid, or formula reminders here..."
+            class="w-full rounded-xl bg-[#06170c] border border-emerald-500/30 p-3.5 text-sm text-emerald-50 placeholder:text-emerald-300/35 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          ></textarea>
+          <div class="mt-2.5 flex items-center justify-end gap-2">
+            <button
+              id="clearPersonalNotesBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-500/10 border border-rose-500/25 transition cursor-pointer"
+            >
+              Clear My Notes
+            </button>
+            <button
+              id="savePersonalNotesBtn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition cursor-pointer"
+            >
+              Save Digital Notes
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Crediting Prince Nigam -->
+    <footer class="mt-8 pt-4 pb-6 border-t border-emerald-500/20 text-center">
+      <p class="text-xs sm:text-sm font-semibold text-emerald-200">
+        Created &amp; owned by <span class="text-emerald-400 font-extrabold">Prince Nigam</span>.
+      </p>
+    </footer>
+
+    <!-- Score Analysis Modal -->
+    <div id="summaryModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-[#041209] border border-emerald-500/35 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
+        <div class="flex items-center justify-between pb-3 border-b border-emerald-500/20">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-white">Score Report &amp; Subject Summary</h3>
+            <p class="text-xs text-emerald-300/75">Marking Scheme: +4 Correct, -1 Incorrect, 0 Unattempted</p>
+          </div>
+          <button id="closeModalBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#071d10] hover:bg-[#0b2b18] text-emerald-200 border border-emerald-500/30 cursor-pointer">
+            Close &#10005;
+          </button>
+        </div>
+        <div id="modalBody" class="mt-4 space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OPTION_KEYS = ['A', 'B', 'C', 'D'];
+    const QUESTIONS_PER_SUBJECT = 40;
+
+    const SUBJECT_META = {
+      physics: {
+        key: 'physics',
+        label: 'Physics',
+        tag: 'SECTION A • PHYSICS',
+        heading: 'Physics Section',
+        subheading: 'Mechanics, Electrodynamics, Thermodynamics, Optics & Modern Physics (Q. 1 to Q. 40)',
+        units: [
+          { id: 1, name: 'Unit 1: Kinematics & Laws of Motion' },
+          { id: 2, name: 'Unit 2: Work, Energy, Rotational & Gravitation' },
+          { id: 3, name: 'Unit 3: Thermodynamics & Kinetic Theory' },
+          { id: 4, name: 'Unit 4: Electrostatics, Current & Magnetism' },
+          { id: 5, name: 'Unit 5: EMI, AC, Optics & Modern Physics' },
+        ],
+      },
+      chemistry: {
+        key: 'chemistry',
+        label: 'Chemistry',
+        tag: 'SECTION B • CHEMISTRY',
+        heading: 'Chemistry Section',
+        subheading: 'Physical, Inorganic & Organic Chemistry (Q. 1 to Q. 40)',
+        units: [
+          { id: 1, name: 'Unit 1: Mole Concept, Atomic Structure & Bonding' },
+          { id: 2, name: 'Unit 2: Thermodynamics, Equilibrium & Solutions' },
+          { id: 3, name: 'Unit 3: Electrochemistry & Chemical Kinetics' },
+          { id: 4, name: 'Unit 4: Periodic Table, Coordination & p/d-Block' },
+          { id: 5, name: 'Unit 5: GOC, Hydrocarbons, Carbonyls & Biomolecules' },
+        ],
+      },
+      mathematics: {
+        key: 'mathematics',
+        label: 'Mathematics',
+        tag: 'SECTION C • MATHEMATICS',
+        heading: 'Mathematics Section',
+        subheading: 'Algebra, Trigonometry, Coordinate Geometry, Calculus & Vectors (Q. 1 to Q. 40)',
+        units: [
+          { id: 1, name: 'Unit 1: Quadratic Equations, Sequences & Matrices' },
+          { id: 2, name: 'Unit 2: Permutations, Binomial & Probability' },
+          { id: 3, name: 'Unit 3: Coordinate Geometry & Trigonometry' },
+          { id: 4, name: 'Unit 4: Limits, Continuity, Differentiation & Integrals' },
+          { id: 5, name: 'Unit 5: Differential Equations, Vectors & 3D' },
+        ],
+      },
+    };
+
+    const CURATED_NOTES = {
+      physics: [
+        {
+          title: 'Kinematics & Projectile Shortcut',
+          rule: 'Range $R = \\frac{u^2 \\sin 2\\theta}{g}$ is equal for $\\theta$ and $(90^\\circ - \\theta)$. Horizontal velocity $u_x = u\\cos\\theta$ remains constant when air resistance is neglected.',
+        },
+        {
+          title: 'Work-Energy & Circular Motion',
+          rule: 'Net work done equals change in kinetic energy: $W_{\\text{net}} = \\Delta K$. Minimum speed at the lowest point of a vertical circle is $\\sqrt{5gL}$.',
+        },
+        {
+          title: 'Thermodynamics & Ideal Gas',
+          rule: 'First Law: $\\Delta Q = \\Delta U + W$. For adiabatic process: $TV^{\\gamma - 1} = \\text{constant}$ and $P^{\\gamma - 1} T^{-\\gamma} = \\text{constant}$.',
+        },
+        {
+          title: 'Electrodynamics & Modern Physics',
+          rule: 'Photoelectric equation: $K_{\\max} = hf - \\phi_0$. Time constant of an LR circuit is $\\tau = L/R$ and of an RC circuit is $\\tau = RC$.',
+        },
+      ],
+      chemistry: [
+        {
+          title: 'Mole Concept & Stoichiometry',
+          rule: 'Number of moles $n = \\frac{\\text{Given mass}}{\\text{Molar mass}} = \\frac{N}{N_A} = \\frac{V_{\\text{STP (L)}}}{22.4}$. Always identify the limiting reagent first.',
+        },
+        {
+          title: 'Electrochemistry & Nernst Equation',
+          rule: 'At $298\\text{ K}$: $E_{\\text{cell}} = E^\\circ_{\\text{cell}} - \\frac{0.059}{n}\\log_{10} Q$. At equilibrium, $E_{\\text{cell}} = 0$ and $\\Delta G^\\circ = -nFE^\\circ_{\\text{cell}}$.',
+        },
+        {
+          title: 'Coordination & Chemical Bonding',
+          rule: 'Check hybridization and magnetic behavior using crystal field / VBT rules. Strong-field ligands often pair electrons in inner orbitals.',
+        },
+        {
+          title: 'Organic Reaction Mechanisms',
+          rule: 'Polar aprotic solvents favor $\\text{S}_\\text{N}2$, while polar protic solvents stabilize carbocations for $\\text{S}_\\text{N}1$ / $\\text{E}1$.',
+        },
+      ],
+      mathematics: [
+        {
+          title: 'Quadratics & Sequences',
+          rule: 'For $ax^2 + bx + c = 0$, sum of roots $\\alpha + \\beta = -b/a$ and product $\\alpha\\beta = c/a$. For positive numbers, $\\text{AM} \\ge \\text{GM} \\ge \\text{HM}$.',
+        },
+        {
+          title: 'Coordinate Geometry Essentials',
+          rule: 'Distance between two points is $\\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$. Slope of line $Ax + By + C = 0$ is $-A/B$.',
+        },
+        {
+          title: 'Calculus & Definite Integrals',
+          rule: 'Use King property: $\\int_0^a f(x)\\,dx = \\int_0^a f(a - x)\\,dx$. Check differentiability via left and right derivatives.',
+        },
+        {
+          title: 'Vectors & 3D Geometry',
+          rule: 'Dot product $\\vec{a}\\cdot\\vec{b} = |\\vec{a}||\\vec{b}|\\cos\\theta$ gives projection; cross product $\\vec{a}\\times\\vec{b}$ gives area and normal vector.',
+        },
+      ],
+    };
+
+    const QUESTION_BANKS = {
+      physics: [
+        { q: 'A particle starts from rest with uniform acceleration $a = 4\\text{ m/s}^2$. Distance covered in the $3\\text{rd}$ second is:', opts: ['8 m', '10 m', '12 m', '18 m'], ans: 1, exp: 'Distance in $n^{\\text{th}}$ second is $s_n = u + \\frac{a}{2}(2n - 1) = 0 + \\frac{4}{2}(2(3) - 1) = 2 \\times 5 = 10\\text{ m}$.' },
+        { q: 'A projectile is fired at speed $u$ at angle $\\theta$. Its horizontal range is maximum when $\\theta$ is:', opts: ['$30^\\circ$', '$45^\\circ$', '$60^\\circ$', '$90^\\circ$'], ans: 1, exp: '$R = \\frac{u^2 \\sin 2\\theta}{g}$ is maximum when $\\sin 2\\theta = 1 \\Rightarrow 2\\theta = 90^\\circ \\Rightarrow \\theta = 45^\\circ$.' },
+        { q: 'A block of mass $5\\text{ kg}$ rests on a smooth horizontal plane. A force of $20\\text{ N}$ acts on it. Its acceleration is:', opts: ['$2\\text{ m/s}^2$', '$4\\text{ m/s}^2$', '$5\\text{ m/s}^2$', '$100\\text{ m/s}^2$'], ans: 1, exp: 'By Newton’s second law, $a = \\frac{F}{m} = \\frac{20}{5} = 4\\text{ m/s}^2$.' },
+        { q: 'Impulse is dimensionally equivalent to:', opts: ['Force', 'Work', 'Linear momentum', 'Torque'], ans: 2, exp: 'Impulse $J = F\\Delta t = \\Delta p$, which has the same dimensions as linear momentum.' },
+        { q: 'A car moves along a circular path of radius $50\\text{ m}$ at a constant speed of $10\\text{ m/s}$. Centripetal acceleration is:', opts: ['$0.2\\text{ m/s}^2$', '$2\\text{ m/s}^2$', '$5\\text{ m/s}^2$', '$20\\text{ m/s}^2$'], ans: 1, exp: '$a_c = \\frac{v^2}{r} = \\frac{10^2}{50} = \\frac{100}{50} = 2\\text{ m/s}^2$.' },
+        { q: 'A body of mass $2\\text{ kg}$ moves with velocity $3\\hat{i} + 4\\hat{j}\\text{ m/s}$. Its kinetic energy is:', opts: ['12 J', '14 J', '25 J', '50 J'], ans: 2, exp: '$v^2 = 3^2 + 4^2 = 25$, so $K = \\frac{1}{2}mv^2 = \\frac{1}{2}(2)(25) = 25\\text{ J}$.' },
+        { q: 'Moment of inertia of a uniform thin rod of mass $M$ and length $L$ about an axis through its center perpendicular to its length is:', opts: ['$\\frac{1}{12}ML^2$', '$\\frac{1}{3}ML^2$', '$\\frac{1}{2}ML^2$', '$ML^2$'], ans: 0, exp: 'Standard result for a uniform thin rod about its centroidal perpendicular axis is $I = \\frac{1}{12}ML^2$.' },
+        { q: 'If the radius of Earth shrinks by $1\\%$ keeping its mass constant, acceleration due to gravity $g$ at the surface:', opts: ['Decreases by 1%', 'Increases by 1%', 'Decreases by 2%', 'Increases by 2%'], ans: 3, exp: '$g = \\frac{GM}{R^2} \\Rightarrow \\frac{\\Delta g}{g} \\approx -2\\frac{\\Delta R}{R} = -2(-1\\%) = +2\\%$.' },
+        { q: 'Escape velocity from the surface of Earth is approximately:', opts: ['$7.9\\text{ km/s}$', '$11.2\\text{ km/s}$', '$16.7\\text{ km/s}$', '$42.1\\text{ km/s}$'], ans: 1, exp: '$v_e = \\sqrt{\\frac{2GM}{R}} \\approx 11.2\\text{ km/s}$.' },
+        { q: 'Torque $\\vec{\\tau}$ is defined as:', opts: ['$\\vec{r}\\cdot\\vec{F}$', '$\\vec{r}\\times\\vec{F}$', '$\\vec{F}\\times\\vec{r}$', '$\\frac{\\vec{F}}{\\vec{r}}$'], ans: 1, exp: 'Torque about a point is $\\vec{\\tau} = \\vec{r}\\times\\vec{F}$.' },
+        { q: 'In an isothermal process of an ideal gas, which quantity remains constant?', opts: ['Pressure', 'Volume', 'Temperature', 'Heat exchanged'], ans: 2, exp: 'By definition, an isothermal process occurs at constant temperature ($\\Delta T = 0$).' },
+        { q: 'For a monoatomic ideal gas, the ratio of specific heats $\\gamma = C_P/C_V$ is:', opts: ['$5/3$', '$7/5$', '$4/3$', '$3/2$'], ans: 0, exp: 'For a monoatomic gas, $C_V = \\frac{3}{2}R$ and $C_P = \\frac{5}{2}R$, so $\\gamma = \\frac{5}{3}$.' },
+        { q: 'Efficiency of a Carnot engine operating between $300\\text{ K}$ and $600\\text{ K}$ is:', opts: ['$25\\%$', '$50\\%$', '$75\\%$', '$100\\%$'], ans: 1, exp: '$\\eta = 1 - \\frac{T_L}{T_H} = 1 - \\frac{300}{600} = 0.5 = 50\\%$.' },
+        { q: 'Average translational kinetic energy of a molecule of an ideal gas at temperature $T$ is:', opts: ['$\\frac{1}{2}k_BT$', '$k_BT$', '$\\frac{3}{2}k_BT$', '$3k_BT$'], ans: 2, exp: 'Each translational degree of freedom contributes $\\frac{1}{2}k_BT$, giving $\\frac{3}{2}k_BT$.' },
+        { q: 'Work done in an isochoric process is always:', opts: ['$P\\Delta V$', 'Zero', '$nR\\Delta T$', 'Negative'], ans: 1, exp: 'In an isochoric process, volume is constant ($\\Delta V = 0$), so $W = P\\Delta V = 0$.' },
+        { q: 'Electric field inside a uniformly charged spherical conducting shell is:', opts: ['$\\frac{kQ}{R^2}$', '$\\frac{kQ}{r^2}$', 'Zero', 'Infinite'], ans: 2, exp: 'Charges reside on the outer surface of a conductor in equilibrium, making the interior electric field zero.' },
+        { q: 'Effective capacitance of two identical capacitors $C$ connected in series is:', opts: ['$2C$', '$C$', '$C/2$', '$C^2$'], ans: 2, exp: 'For two equal capacitors in series, $C_{\\text{eq}} = \\frac{C \\cdot C}{C + C} = \\frac{C}{2}$.' },
+        { q: 'SI unit of electrical resistance is:', opts: ['Siemens', 'Ohm ($\\Omega$)', 'Henry', 'Farad'], ans: 1, exp: 'Resistance is measured in Ohms ($\\Omega = \\text{V/A}$).' },
+        { q: 'A wire of resistance $12\\text{ }\\Omega$ is bent into a closed circle. Resistance between two diametrically opposite points is:', opts: ['$3\\text{ }\\Omega$', '$6\\text{ }\\Omega$', '$12\\text{ }\\Omega$', '$24\\text{ }\\Omega$'], ans: 0, exp: 'Each semicircle has resistance $6\\text{ }\\Omega$; in parallel, $R_{\\text{eq}} = \\frac{6 \\times 6}{6 + 6} = 3\\text{ }\\Omega$.' },
+        { q: 'Magnetic force on a charge $q$ moving with velocity $\\vec{v}$ in magnetic field $\\vec{B}$ is:', opts: ['$q(\\vec{v}\\cdot\\vec{B})$', '$q(\\vec{v}\\times\\vec{B})$', '$\\frac{q\\vec{v}}{\\vec{B}}$', '$q\\vec{B}$'], ans: 1, exp: 'Lorentz magnetic force is $\\vec{F}_m = q(\\vec{v}\\times\\vec{B})$.' },
+        { q: 'Lenz’s law is a direct consequence of conservation of:', opts: ['Charge', 'Momentum', 'Energy', 'Angular momentum'], ans: 2, exp: 'Induced current opposes the change causing it, which is required by conservation of energy.' },
+        { q: 'In a pure inductive AC circuit, current lags behind voltage by phase angle:', opts: ['$0^\\circ$', '$45^\\circ$', '$90^\\circ$', '$180^\\circ$'], ans: 2, exp: 'For a pure inductor, $V = V_0\\sin\\omega t$ gives $I = I_0\\sin(\\omega t - \\pi/2)$.' },
+        { q: 'Focal length of a plane mirror is:', opts: ['Zero', 'Infinity', '$+f$', '$-f$'], ans: 1, exp: 'A plane mirror has infinite radius of curvature, so its focal length is infinite.' },
+        { q: 'In Young’s double-slit experiment, fringe width $\\beta$ is given by:', opts: ['$\\frac{\\lambda d}{D}$', '$\\frac{\\lambda D}{d}$', '$\\frac{dD}{\\lambda}$', '$\\frac{D}{\\lambda d}$'], ans: 1, exp: 'Fringe width is $\\beta = \\frac{\\lambda D}{d}$, where $D$ is screen distance and $d$ is slit separation.' },
+        { q: 'De Broglie wavelength of a particle with momentum $p$ is:', opts: ['$hp$', '$\\frac{h}{p}$', '$\\frac{p}{h}$', '$\\frac{h^2}{p}$'], ans: 1, exp: 'De Broglie wavelength is $\\lambda = \\frac{h}{p}$.' },
+      ],
+      chemistry: [
+        { q: 'Number of moles in $44\\text{ g}$ of $\\text{CO}_2$ (molar mass $= 44\\text{ g/mol}$) is:', opts: ['$0.5\\text{ mol}$', '$1\\text{ mol}$', '$2\\text{ mol}$', '$4\\text{ mol}$'], ans: 1, exp: '$n = \\frac{\\text{Mass}}{\\text{Molar mass}} = \\frac{44}{44} = 1\\text{ mol}$.' },
+        { q: 'Maximum number of electrons in a subshell with azimuthal quantum number $l = 2$ is:', opts: ['$2$', '$6$', '$10$', '$14$'], ans: 2, exp: '$l = 2$ is a $d$-subshell with $2l + 1 = 5$ orbitals, holding up to $2 \\times 5 = 10$ electrons.' },
+        { q: 'Shape of $\\text{NH}_3$ molecule according to VSEPR theory is:', opts: ['Linear', 'Trigonal planar', 'Trigonal pyramidal', 'Tetrahedral'], ans: 2, exp: 'Nitrogen has 3 bond pairs and 1 lone pair ($sp^3$), giving a trigonal pyramidal molecular shape.' },
+        { q: 'Bond order of $\\text{O}_2$ molecule according to Molecular Orbital Theory is:', opts: ['$1$', '$1.5$', '$2$', '$3$'], ans: 2, exp: '$\\text{Bond order} = \\frac{N_b - N_a}{2} = \\frac{10 - 6}{2} = 2$.' },
+        { q: 'Which of the following is an extensive thermodynamic property?', opts: ['Temperature', 'Pressure', 'Enthalpy', 'Density'], ans: 2, exp: 'Enthalpy ($H$) depends on the amount of matter present, so it is extensive.' },
+        { q: 'pH of a $0.01\\text{ M}$ aqueous $\\text{HCl}$ solution at $25^\\circ\\text{C}$ is:', opts: ['$1$', '$2$', '$12$', '$14$'], ans: 1, exp: '$[\\text{H}^+] = 10^{-2}\\text{ M} \\Rightarrow \\text{pH} = -\\log_{10}(10^{-2}) = 2$.' },
+        { q: 'In a galvanic cell, oxidation always takes place at the:', opts: ['Anode', 'Cathode', 'Salt bridge', 'External wire'], ans: 0, exp: 'By convention, oxidation occurs at the anode and reduction at the cathode.' },
+        { q: 'Unit of rate constant for a first-order reaction is:', opts: ['$\\text{mol L}^{-1}\\text{ s}^{-1}$', '$\\text{s}^{-1}$', '$\\text{L mol}^{-1}\\text{ s}^{-1}$', '$\\text{mol}^2\\text{ L}^{-2}\\text{ s}^{-1}$'], ans: 1, exp: 'For first order, $\\text{Rate} = k[A] \\Rightarrow k = \\text{Rate}/[A]$ has unit $\\text{s}^{-1}$.' },
+        { q: 'Across a period from left to right in the periodic table, atomic radius generally:', opts: ['Increases', 'Decreases', 'Remains constant', 'First increases then decreases'], ans: 1, exp: 'Effective nuclear charge increases across a period, pulling valence electrons closer and decreasing radius.' },
+        { q: 'Coordination number of central metal ion in $[\\text{Fe(CN)}_6]^{4-}$ is:', opts: ['$2$', '$4$', '$6$', '$8$'], ans: 2, exp: 'There are $6$ monodentate $\\text{CN}^-$ ligands attached to $\\text{Fe}^{2+}$, so coordination number is $6$.' },
+        { q: 'Which reagent distinguishes aldehydes from ketones in Tollens’ test?', opts: ['2,4-DNP', 'Ammoniacal $\\text{AgNO}_3$', 'Iodine + NaOH', '$\\text{NaHSO}_3$'], ans: 1, exp: 'Tollens’ reagent (ammoniacal $\\text{AgNO}_3$) is reduced to a silver mirror by aldehydes, whereas most ketones do not react.' },
+        { q: 'Which carbocation is most stable?', opts: ['$\\text{CH}_3^+$', '$\\text{CH}_3\\text{CH}_2^+$', '$(\\text{CH}_3)_2\\text{CH}^+$', '$(\\text{CH}_3)_3\\text{C}^+$'], ans: 3, exp: 'Tertiary carbocation $(\\text{CH}_3)_3\\text{C}^+$ has maximum hyperconjugation and $+I$ stabilization.' },
+      ],
+      mathematics: [
+        { q: 'If $\\alpha$ and $\\beta$ are the roots of $x^2 - 5x + 6 = 0$, then $\\alpha + \\beta$ equals:', opts: ['$-5$', '$5$', '$6$', '$-6$'], ans: 1, exp: 'For $ax^2 + bx + c = 0$, sum of roots is $-b/a = -(-5)/1 = 5$.' },
+        { q: 'The $10^{\\text{th}}$ term of the AP $2, 5, 8, 11, \\dots$ is:', opts: ['$27$', '$29$', '$30$', '$32$'], ans: 1, exp: '$a_{10} = a + (10 - 1)d = 2 + 9(3) = 29$.' },
+        { q: 'Number of permutations of $4$ distinct objects taken $2$ at a time is:', opts: ['$6$', '$8$', '$12$', '$24$'], ans: 2, exp: '$^4P_2 = \\frac{4!}{(4-2)!} = \\frac{24}{2} = 12$.' },
+        { q: 'Distance between points $(1, 2)$ and $(4, 6)$ is:', opts: ['$3$', '$4$', '$5$', '$7$'], ans: 2, exp: '$d = \\sqrt{(4 - 1)^2 + (6 - 2)^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$.' },
+        { q: 'Value of $\\sin^2 30^\\circ + \\cos^2 30^\\circ$ is:', opts: ['$0$', '$1/2$', '$1$', '$3/4$'], ans: 2, exp: 'By trigonometric identity $\\sin^2\\theta + \\cos^2\\theta = 1$ for all real $\\theta$.' },
+        { q: 'Value of $\\lim_{x \\to 0} \\frac{\\sin x}{x}$ is:', opts: ['$0$', '$1$', '$\\infty$', 'Does not exist'], ans: 1, exp: 'Standard calculus limit: $\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$ (with $x$ in radians).' },
+        { q: 'Derivative of $x^4 + 3x^2 - 7$ with respect to $x$ is:', opts: ['$4x^3 + 6x$', '$4x^3 + 3x$', '$x^3 + 6x$', '$4x^4 + 6x^2$'], ans: 0, exp: '$\\frac{d}{dx}(x^4 + 3x^2 - 7) = 4x^3 + 6x$.' },
+        { q: 'Value of $\\int_0^1 3x^2\\,dx$ is:', opts: ['$0$', '$1$', '$2$', '$3$'], ans: 1, exp: '$\\int_0^1 3x^2\\,dx = [x^3]_0^1 = 1^3 - 0^3 = 1$.' },
+        { q: 'If $\\vec{a} = 2\\hat{i} + 3\\hat{j}$ and $\\vec{b} = 4\\hat{i} - \\hat{j}$, then $\\vec{a}\\cdot\\vec{b}$ is:', opts: ['$5$', '$8$', '$11$', '$-5$'], ans: 0, exp: '$\\vec{a}\\cdot\\vec{b} = (2)(4) + (3)(-1) = 8 - 3 = 5$.' },
+        { q: 'Probability of getting a head in a single toss of a fair coin is:', opts: ['$0$', '$1/4$', '$1/2$', '$1$'], ans: 2, exp: 'Favorable outcomes $= 1$, total outcomes $= 2$, so $P = 1/2$.' },
+        { q: 'Slope of the line $3x + 4y - 12 = 0$ is:', opts: ['$-3/4$', '$3/4$', '$-4/3$', '$4/3$'], ans: 0, exp: 'Writing in slope-intercept form: $y = -\\frac{3}{4}x + 3$, so slope $m = -\\frac{3}{4}$.' },
+        { q: 'If $A$ is a $2\\times 2$ identity matrix, $\\det(A)$ is:', opts: ['$0$', '$1$', '$2$', '$4$'], ans: 1, exp: 'Determinant of an identity matrix of any order is $1$.' },
+      ],
+    };
+
+    function buildFortyQuestions(subjectKey) {
+      const base = QUESTION_BANKS[subjectKey];
+      const units = SUBJECT_META[subjectKey].units;
+      const list = [];
+
+      for (let i = 0; i < QUESTIONS_PER_SUBJECT; i++) {
+        const item = base[i % base.length];
+        const unitObj = units[i % units.length];
+        const cycle = Math.floor(i / base.length);
+        const suffix = cycle > 0 ? ` <span class="text-xs font-mono text-emerald-400/75">(Set ${cycle + 1} Practice)</span>` : '';
+
+        list.push({
+          id: `${subjectKey}-${i + 1}`,
+          num: i + 1,
+          subject: subjectKey,
+          unitId: unitObj.id,
+          unitName: unitObj.name,
+          question: `${item.q}${suffix}`,
+          options: item.opts.slice(),
+          answer: item.ans,
+          explanation: item.exp,
+        });
+      }
+      return list;
+    }
+
+    const ALL_QUESTIONS = {
+      physics: buildFortyQuestions('physics'),
+      chemistry: buildFortyQuestions('chemistry'),
+      mathematics: buildFortyQuestions('mathematics'),
+    };
+
+    const state = {
+      activeSubject: 'physics',
+      activeUnit: 0,
+      instantCheck: true,
+      answers: {
+        physics: Array(QUESTIONS_PER_SUBJECT).fill(null),
+        chemistry: Array(QUESTIONS_PER_SUBJECT).fill(null),
+        mathematics: Array(QUESTIONS_PER_SUBJECT).fill(null),
+      },
+      revealed: {
+        physics: Array(QUESTIONS_PER_SUBJECT).fill(false),
+        chemistry: Array(QUESTIONS_PER_SUBJECT).fill(false),
+        mathematics: Array(QUESTIONS_PER_SUBJECT).fill(false),
+      },
+      notesTab: 'physics',
+      personalNotes: {
+        physics: '',
+        chemistry: '',
+        mathematics: '',
+      },
+    };
+
+    const NOTES_STORAGE_KEY = 'prince_jee_digital_notes_v1';
+
+    function loadSavedPersonalNotes() {
+      try {
+        const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state.personalNotes.physics = typeof parsed.physics === 'string' ? parsed.physics : '';
+          state.personalNotes.chemistry = typeof parsed.chemistry === 'string' ? parsed.chemistry : '';
+          state.personalNotes.mathematics = typeof parsed.mathematics === 'string' ? parsed.mathematics : '';
+        }
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function persistPersonalNotes() {
+      try {
+        localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(state.personalNotes));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    const dom = {
+      modeToggleBtn: document.getElementById('modeToggleBtn'),
+      modeBadgeDot: document.getElementById('modeBadgeDot'),
+      modeLabel: document.getElementById('modeLabel'),
+      resetSectionBtn: document.getElementById('resetSectionBtn'),
+      summaryBtn: document.getElementById('summaryBtn'),
+      digitalNotesBtn: document.getElementById('digitalNotesBtn'),
+      subjectTabs: Array.from(document.querySelectorAll('.subject-tab')),
+      tabProgressPhysics: document.getElementById('tabProgressPhysics'),
+      tabProgressChemistry: document.getElementById('tabProgressChemistry'),
+      tabProgressMathematics: document.getElementById('tabProgressMathematics'),
+      statScore: document.getElementById('statScore'),
+      statCorrect: document.getElementById('statCorrect'),
+      statWrong: document.getElementById('statWrong'),
+      statAttempted: document.getElementById('statAttempted'),
+      statAccuracy: document.getElementById('statAccuracy'),
+      statusBanner: document.getElementById('statusBanner'),
+      statusBannerText: document.getElementById('statusBannerText'),
+      closeBannerBtn: document.getElementById('closeBannerBtn'),
+      sectionTag: document.getElementById('sectionTag'),
+      sectionCountBadge: document.getElementById('sectionCountBadge'),
+      sectionHeading: document.getElementById('sectionHeading'),
+      sectionSubheading: document.getElementById('sectionSubheading'),
+      unitFilterSelect: document.getElementById('unitFilterSelect'),
+      questionsListContainer: document.getElementById('questionsListContainer'),
+      summaryModal: document.getElementById('summaryModal'),
+      closeModalBtn: document.getElementById('closeModalBtn'),
+      modalBody: document.getElementById('modalBody'),
+      notesSubjBtns: Array.from(document.querySelectorAll('.notes-subj-btn')),
+      curatedNotesList: document.getElementById('curatedNotesList'),
+      personalNotesSubjectLabel: document.getElementById('personalNotesSubjectLabel'),
+      personalNotesArea: document.getElementById('personalNotesArea'),
+      notesSaveStatus: document.getElementById('notesSaveStatus'),
+      savePersonalNotesBtn: document.getElementById('savePersonalNotesBtn'),
+      clearPersonalNotesBtn: document.getElementById('clearPersonalNotesBtn'),
+      copyNotesBtn: document.getElementById('copyNotesBtn'),
+      downloadNotesBtn: document.getElementById('downloadNotesBtn'),
+    };
+
+    function showBanner(message) {
+      dom.statusBannerText.textContent = message;
+      dom.statusBanner.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      dom.statusBanner.classList.add('hidden');
+    }
+
+    function renderMath(container) {
+      try {
+        if (typeof renderMathInElement === 'function' && container) {
+          renderMathInElement(container, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+            ],
+            throwOnError: false,
+          });
+        }
+      } catch (err) {
+        // Fallback plain text if KaTeX is unavailable
+      }
+    }
+
+    function computeSubjectStats(subjectKey) {
+      const qs = ALL_QUESTIONS[subjectKey];
+      const ansArr = state.answers[subjectKey];
+      let correct = 0;
+      let wrong = 0;
+      let attempted = 0;
+
+      for (let i = 0; i < qs.length; i++) {
+        const sel = ansArr[i];
+        if (sel !== null && sel !== undefined) {
+          attempted++;
+          if (sel === qs[i].answer) correct++;
+          else wrong++;
+        }
+      }
+
+      const score = correct * 4 - wrong * 1;
+      const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+      return { correct, wrong, attempted, score, accuracy, total: qs.length };
+    }
+
+    function updateTabsAndStats() {
+      dom.subjectTabs.forEach((btn) => {
+        const subj = btn.dataset.subject;
+        const isActive = subj === state.activeSubject;
+        btn.setAttribute('aria-selected', String(isActive));
+        if (isActive) {
+          btn.className = 'subject-tab w-full px-3 py-2 rounded-lg text-left transition cursor-pointer flex items-center justify-between gap-2 bg-emerald-400 text-slate-950 font-bold border border-emerald-300';
+        } else {
+          btn.className = 'subject-tab w-full px-3 py-2 rounded-lg text-left transition cursor-pointer flex items-center justify-between gap-2 bg-[#06180d] text-emerald-100 border border-emerald-500/20 hover:border-emerald-400/50';
+        }
+      });
+
+      const pStats = computeSubjectStats('physics');
+      const cStats = computeSubjectStats('chemistry');
+      const mStats = computeSubjectStats('mathematics');
+
+      dom.tabProgressPhysics.textContent = `${pStats.attempted}/${pStats.total}`;
+      dom.tabProgressChemistry.textContent = `${cStats.attempted}/${cStats.total}`;
+      dom.tabProgressMathematics.textContent = `${mStats.attempted}/${mStats.total}`;
+
+      const activeStats = computeSubjectStats(state.activeSubject);
+      dom.statScore.textContent = activeStats.score > 0 ? `+${activeStats.score}` : `${activeStats.score}`;
+      dom.statCorrect.textContent = String(activeStats.correct);
+      dom.statWrong.textContent = String(activeStats.wrong);
+      dom.statAttempted.textContent = `${activeStats.attempted}/${activeStats.total}`;
+      dom.statAccuracy.textContent = `${activeStats.accuracy}%`;
+
+      if (state.instantCheck) {
+        dom.modeLabel.textContent = 'Instant Check';
+        dom.modeBadgeDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else {
+        dom.modeLabel.textContent = 'Exam Mode';
+        dom.modeBadgeDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+      }
+    }
+
+    function syncUnitOptions() {
+      const meta = SUBJECT_META[state.activeSubject];
+      dom.unitFilterSelect.innerHTML = `<option value="0">All Units (${QUESTIONS_PER_SUBJECT} MCQs)</option>`;
+      meta.units.forEach((u) => {
+        const opt = document.createElement('option');
+        opt.value = String(u.id);
+        opt.textContent = u.name;
+        dom.unitFilterSelect.appendChild(opt);
+      });
+      state.activeUnit = 0;
+      dom.unitFilterSelect.value = '0';
+    }
+
+    function updateSectionHeader() {
+      const meta = SUBJECT_META[state.activeSubject];
+      dom.sectionTag.textContent = meta.tag;
+      dom.sectionCountBadge.textContent = `${QUESTIONS_PER_SUBJECT} MCQs in Sequence`;
+      dom.sectionHeading.textContent = meta.heading;
+      dom.sectionSubheading.textContent = meta.subheading;
+    }
+
+    function renderQuestionsSequence() {
+      const subj = state.activeSubject;
+      const questions = ALL_QUESTIONS[subj];
+      const filtered = state.activeUnit === 0
+        ? questions
+        : questions.filter((q) => q.unitId === state.activeUnit);
+
+      dom.questionsListContainer.innerHTML = '';
+
+      if (filtered.length === 0) {
+        dom.questionsListContainer.innerHTML = `
+          <div class="bg-[#041209]/90 border border-emerald-500/20 rounded-2xl p-6 text-center text-sm text-emerald-200/75">
+            No questions found for this unit filter.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((q) => {
+        const idx = q.num - 1;
+        const selectedOpt = state.answers[subj][idx];
+        const isRevealed = state.revealed[subj][idx] || (state.instantCheck && selectedOpt !== null);
+
+        const card = document.createElement('article');
+        card.className = 'bg-[#041209]/92 border border-emerald-500/25 rounded-2xl p-4 sm:p-6 shadow-[0_0_20px_rgba(16,185,129,0.05)] transition';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex flex-wrap items-center justify-between gap-2 mb-3';
+        topRow.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-400 text-slate-950 font-mono">
+              Q.${q.num}
+            </span>
+            <span class="text-xs font-semibold text-emerald-300/80">
+              ${q.unitName}
+            </span>
+          </div>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#071d10] text-emerald-300/75 border border-emerald-500/20">
+            ${selectedOpt !== null ? (selectedOpt === q.answer ? 'Correct (+4)' : 'Incorrect (-1)') : 'Unattempted (0)'}
+          </span>
+        `;
+        card.appendChild(topRow);
+
+        const qText = document.createElement('div');
+        qText.className = 'text-sm sm:text-base font-semibold text-white leading-relaxed mb-4';
+        qText.innerHTML = q.question;
+        card.appendChild(qText);
+
+        const optsGrid = document.createElement('div');
+        optsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+
+        q.options.forEach((optHtml, optIdx) => {
+          const isSelected = selectedOpt === optIdx;
+          const isCorrectOpt = q.answer === optIdx;
+
+          let btnClass = 'w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition flex items-start gap-2.5 cursor-pointer ';
+          if (isRevealed) {
+            if (isCorrectOpt) {
+              btnClass += 'bg-emerald-950/85 border-emerald-400 text-emerald-100 ring-1 ring-emerald-400/50';
+            } else if (isSelected && !isCorrectOpt) {
+              btnClass += 'bg-rose-950/85 border-rose-500 text-rose-100';
+            } else {
+              btnClass += 'bg-[#06160c]/70 border-emerald-500/15 text-emerald-200/60';
+            }
+          } else if (isSelected) {
+            btnClass += 'bg-emerald-900/60 border-emerald-400 text-white ring-1 ring-emerald-400/40';
+          } else {
+            btnClass += 'bg-[#06180d] hover:bg-[#092414] border-emerald-500/20 hover:border-emerald-400/50 text-emerald-50';
+          }
+
+          const optBtn = document.createElement('button');
+          optBtn.type = 'button';
+          optBtn.className = btnClass;
+          optBtn.innerHTML = `
+            <span class="w-6 h-6 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+              ${OPTION_KEYS[optIdx]}
+            </span>
+            <span class="leading-snug">${optHtml}</span>
+          `;
+
+          optBtn.addEventListener('click', () => {
+            state.answers[subj][idx] = optIdx;
+            if (state.instantCheck) {
+              state.revealed[subj][idx] = true;
+            }
+            renderAll();
+          });
+
+          optsGrid.appendChild(optBtn);
+        });
+
+        card.appendChild(optsGrid);
+
+        const actionsRow = document.createElement('div');
+        actionsRow.className = 'mt-4 pt-3 border-t border-emerald-500/15 flex flex-wrap items-center justify-between gap-2';
+
+        const leftBtns = document.createElement('div');
+        leftBtns.className = 'flex flex-wrap items-center gap-2';
+
+        const toggleSolBtn = document.createElement('button');
+        toggleSolBtn.type = 'button';
+        toggleSolBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#071d10] hover:bg-[#0b2b18] text-emerald-200 border border-emerald-500/30 transition cursor-pointer';
+        toggleSolBtn.textContent = isRevealed ? 'Hide Solution' : 'Show Solution';
+        toggleSolBtn.addEventListener('click', () => {
+          state.revealed[subj][idx] = !state.revealed[subj][idx];
+          renderAll();
+        });
+        leftBtns.appendChild(toggleSolBtn);
+
+        if (selectedOpt !== null) {
+          const clearBtn = document.createElement('button');
+          clearBtn.type = 'button';
+          clearBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-200/85 hover:bg-amber-500/10 border border-amber-500/25 transition cursor-pointer';
+          clearBtn.textContent = 'Clear Selection';
+          clearBtn.addEventListener('click', () => {
+            state.answers[subj][idx] = null;
+            state.revealed[subj][idx] = false;
+            renderAll();
+          });
+          leftBtns.appendChild(clearBtn);
+        }
+
+        actionsRow.appendChild(leftBtns);
+        card.appendChild(actionsRow);
+
+        if (isRevealed) {
+          const correctLetter = OPTION_KEYS[q.answer];
+          const correctText = q.options[q.answer];
+          const expBox = document.createElement('div');
+          expBox.className = 'mt-3.5 rounded-xl bg-[#051a0e] border border-emerald-500/30 p-3.5 sm:p-4 space-y-2';
+          expBox.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-extrabold text-emerald-300">
+              <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-mono">
+                Correct Option: (${correctLetter})
+              </span>
+              <span class="text-white">${correctText}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+              <span class="font-bold text-emerald-300">Explanation:</span> ${q.explanation}
+            </p>
+            <div class="pt-2 border-t border-emerald-500/15 text-xs text-teal-200/90">
+              <span class="font-bold text-teal-300">Answer Note:</span> Remember the core formula/rule in <em>${q.unitName}</em> and double-check signs/units before marking.
+            </div>
+          `;
+          card.appendChild(expBox);
+        }
+
+        dom.questionsListContainer.appendChild(card);
+      });
+
+      renderMath(dom.questionsListContainer);
+    }
+
+    function renderAll() {
+      updateTabsAndStats();
+      updateSectionHeader();
+      renderQuestionsSequence();
+    }
+
+    function renderDigitalNotesPanel() {
+      const tab = state.notesTab;
+      const subjLabel = SUBJECT_META[tab].label;
+
+      dom.notesSubjBtns.forEach((btn) => {
+        const isActive = btn.dataset.notesTab === tab;
+        btn.className = isActive
+          ? 'notes-subj-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 cursor-pointer'
+          : 'notes-subj-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#06180d] text-emerald-200 border border-emerald-500/20 cursor-pointer';
+      });
+
+      const items = CURATED_NOTES[tab] || [];
+      dom.curatedNotesList.innerHTML = '';
+      items.forEach((n) => {
+        const box = document.createElement('div');
+        box.className = 'rounded-xl bg-[#06170c] border border-emerald-500/20 p-3.5';
+        box.innerHTML = `
+          <div class="text-xs sm:text-sm font-extrabold text-emerald-300 mb-1">${n.title}</div>
+          <div class="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">${n.rule}</div>
+        `;
+        dom.curatedNotesList.appendChild(box);
+      });
+
+      dom.personalNotesSubjectLabel.textContent = subjLabel;
+      dom.personalNotesArea.value = state.personalNotes[tab] || '';
+      dom.notesSaveStatus.textContent = 'Saved locally';
+      renderMath(dom.curatedNotesList);
+    }
+
+    function openScoreReportModal() {
+      const subjects = ['physics', 'chemistry', 'mathematics'];
+      let totalScore = 0;
+      let totalCorrect = 0;
+      let totalWrong = 0;
+      let totalAttempted = 0;
+
+      const rowsHtml = subjects.map((sKey) => {
+        const st = computeSubjectStats(sKey);
+        totalScore += st.score;
+        totalCorrect += st.correct;
+        totalWrong += st.wrong;
+        totalAttempted += st.attempted;
+
+        return `
+          <div class="rounded-xl bg-[#06170c] border border-emerald-500/20 p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-extrabold text-white">${SUBJECT_META[sKey].label}</div>
+              <div class="text-xs text-emerald-300/75">Attempted: ${st.attempted}/${st.total} • Correct: ${st.correct} • Wrong: ${st.wrong} • Accuracy: ${st.accuracy}%</div>
+            </div>
+            <div class="text-base font-extrabold text-emerald-400 font-mono">
+              ${st.score > 0 ? `+${st.score}` : st.score}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      dom.modalBody.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="rounded-xl bg-[#06170c] border border-emerald-500/25 p-3">
+            <div class="text-[11px] uppercase text-emerald-300/75">Total Score</div>
+            <div class="text-lg font-extrabold text-emerald-400">${totalScore > 0 ? `+${totalScore}` : totalScore}</div>
+          </div>
+          <div class="rounded-xl bg-[#06170c] border border-emerald-500/25 p-3">
+            <div class="text-[11px] uppercase text-emerald-300/75">Correct</div>
+            <div class="text-lg font-extrabold text-emerald-400">${totalCorrect}</div>
+          </div>
+          <div class="rounded-xl bg-[#06170c] border border-rose-500/25 p-3">
+            <div class="text-[11px] uppercase text-rose-300/75">Wrong</div>
+            <div class="text-lg font-extrabold text-rose-400">${totalWrong}</div>
+          </div>
+          <div class="rounded-xl bg-[#06170c] border border-emerald-500/25 p-3">
+            <div class="text-[11px] uppercase text-emerald-300/75">Attempted</div>
+            <div class="text-lg font-extrabold text-white">${totalAttempted}/120</div>
+          </div>
+        </div>
+        <div class="space-y-2.5">${rowsHtml}</div>
+      `;
+
+      dom.summaryModal.classList.remove('hidden');
+    }
+
+    function closeScoreReportModal() {
+      dom.summaryModal.classList.add('hidden');
+    }
+
+    dom.subjectTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextSubj = btn.dataset.subject;
+        if (!nextSubj || nextSubj === state.activeSubject) return;
+        state.activeSubject = nextSubj;
+        syncUnitOptions();
+        renderAll();
+      });
+    });
+
+    dom.unitFilterSelect.addEventListener('change', (e) => {
+      state.activeUnit = Number(e.target.value) || 0;
+      renderQuestionsSequence();
+    });
+
+    dom.modeToggleBtn.addEventListener('click', () => {
+      state.instantCheck = !state.instantCheck;
+      if (state.instantCheck) {
+        const subj = state.activeSubject;
+        state.answers[subj].forEach((val, idx) => {
+          if (val !== null) state.revealed[subj][idx] = true;
+        });
+      }
+      renderAll();
+      showBanner(
+        state.instantCheck
+          ? 'Instant Check enabled: answers and explanations appear immediately.'
+          : 'Exam Mode enabled: select options freely and click Show Solution when ready.'
+      );
+    });
+
+    dom.resetSectionBtn.addEventListener('click', () => {
+      const subj = state.activeSubject;
+      state.answers[subj] = Array(QUESTIONS_PER_SUBJECT).fill(null);
+      state.revealed[subj] = Array(QUESTIONS_PER_SUBJECT).fill(false);
+      renderAll();
+      showBanner(`${SUBJECT_META[subj].label} section reset (40 questions cleared).`);
+    });
+
+    dom.closeBannerBtn.addEventListener('click', hideBanner);
+    dom.summaryBtn.addEventListener('click', openScoreReportModal);
+    dom.closeModalBtn.addEventListener('click', closeScoreReportModal);
+    dom.summaryModal.addEventListener('click', (e) => {
+      if (e.target === dom.summaryModal) closeScoreReportModal();
+    });
+
+    dom.digitalNotesBtn.addEventListener('click', () => {
+      const sec = document.getElementById('digitalNotesSection');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    dom.notesSubjBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.notesTab;
+        if (!tab) return;
+        state.notesTab = tab;
+        renderDigitalNotesPanel();
+      });
+    });
+
+    dom.personalNotesArea.addEventListener('input', () => {
+      state.personalNotes[state.notesTab] = dom.personalNotesArea.value;
+      persistPersonalNotes();
+      dom.notesSaveStatus.textContent = 'Auto-saved';
+    });
+
+    dom.savePersonalNotesBtn.addEventListener('click', () => {
+      state.personalNotes[state.notesTab] = dom.personalNotesArea.value;
+      persistPersonalNotes();
+      dom.notesSaveStatus.textContent = 'Saved locally';
+      showBanner(`Saved ${SUBJECT_META[state.notesTab].label} digital notes.`);
+    });
+
+    dom.clearPersonalNotesBtn.addEventListener('click', () => {
+      state.personalNotes[state.notesTab] = '';
+      dom.personalNotesArea.value = '';
+      persistPersonalNotes();
+      dom.notesSaveStatus.textContent = 'Cleared';
+    });
+
+    function buildAllNotesText() {
+      const lines = ['JEE PRACTICE HUB — DIGITAL SOLUTION NOTES (Created by Prince Nigam)', ''];
+      ['physics', 'chemistry', 'mathematics'].forEach((s) => {
+        lines.push(`=== ${SUBJECT_META[s].label.toUpperCase()} ===`);
+        (CURATED_NOTES[s] || []).forEach((item) => {
+          lines.push(`• ${item.title}: ${item.rule.replace(/\$/g, '')}`);
+        });
+        if (state.personalNotes[s] && state.personalNotes[s].trim()) {
+          lines.push(`My Notes (${SUBJECT_META[s].label}):`);
+          lines.push(state.personalNotes[s].trim());
+        }
+        lines.push('');
+      });
+      return lines.join('\n');
+    }
+
+    dom.copyNotesBtn.addEventListener('click', () => {
+      const text = buildAllNotesText();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showBanner('Digital solution notes copied to clipboard.');
+      } catch (err) {
+        showBanner('Could not copy notes automatically.');
+      }
+      document.body.removeChild(ta);
+    });
+
+    dom.downloadNotesBtn.addEventListener('click', () => {
+      const text = buildAllNotesText();
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'JEE-Digital-Solution-Notes.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showBanner('Downloaded JEE-Digital-Solution-Notes.txt');
+    });
+
+    // =========================================================================
+    // GREEN MATRIX RAIN WITH "PRINCE"
+    // =========================================================================
+    function startMatrixRain() {
+      const canvas = document.getElementById('matrixCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const glyphs = '0123456789ABCDEF<>/\\|[]{}*+-=~?';
+      const brandWord = 'PRINCE';
+      const fontSize = 15;
+      let cols = 0;
+      let columns = [];
+      let prev = 0;
+
+      const initColumns = (count, maxRows) => {
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+          arr.push({
+            y: Math.random() * maxRows,
+            speed: 0.35 + Math.random() * 0.65,
+            trailLen: 10 + Math.floor(Math.random() * 16),
+            brightHead: Math.random() > 0.3,
+            wordCursor: i % brandWord.length,
+          });
+        }
+        return arr;
+      };
+
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const nextCols = Math.max(1, Math.floor(canvas.width / fontSize));
+        const maxRows = Math.ceil(canvas.height / fontSize);
+        if (nextCols !== cols) {
+          cols = nextCols;
+          columns = initColumns(cols, maxRows);
+        }
+      };
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      const loop = (ts) => {
+        if (ts - prev >= 45) {
+          prev = ts;
+
+          ctx.fillStyle = 'rgba(2, 11, 5, 0.17)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.font = `bold ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+
+          for (let i = 0; i < columns.length; i++) {
+            const col = columns[i];
+            const x = i * fontSize;
+            const headY = col.y * fontSize;
+
+            const showPrince = i % 3 === 0 || Math.random() < 0.28;
+
+            let headChar = glyphs[Math.floor(Math.random() * glyphs.length)];
+            if (showPrince) {
+              headChar = brandWord[col.wordCursor % brandWord.length];
+              col.wordCursor = (col.wordCursor + 1) % brandWord.length;
+            }
+
+            ctx.fillStyle = showPrince
+              ? '#dcfce7'
+              : (col.brightHead ? '#86efac' : '#4ade80');
+            ctx.fillText(headChar, x, headY);
+
+            for (let t = 1; t <= 6; t++) {
+              const trailY = headY - t * fontSize;
+              if (trailY > 0) {
+                const trailChar = glyphs[Math.floor(Math.random() * glyphs.length)];
+                const alpha = Math.max(0.14, 0.72 - t * 0.11);
+                ctx.fillStyle = `rgba(22, 163, 74, ${alpha.toFixed(2)})`;
+                ctx.fillText(trailChar, x, trailY);
+              }
+            }
+
+            col.y += col.speed;
+            if (headY > canvas.height + col.trailLen * fontSize && Math.random() > 0.95) {
+              col.y = -Math.random() * 8;
+              col.speed = 0.35 + Math.random() * 0.65;
+              col.brightHead = Math.random() > 0.3;
+            }
+          }
+        }
+        requestAnimationFrame(loop);
+      };
+
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedPersonalNotes();
+      syncUnitOptions();
+      renderAll();
+      renderDigitalNotesPanel();
+      startMatrixRain();
+      setTimeout(() => {
+        renderMath(dom.questionsListContainer);
+      }, 250);
+    });
+  </script>
+</body>
+</html>
+```
